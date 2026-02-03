@@ -1,0 +1,199 @@
+{% extends "layout_kelompok6.html" %}
+
+{% block atas6 %}Transaksi API | AyoBaca.com{% endblock %}
+
+{% block tengah6 %}
+<h3>🏷️ Form Transaksi (API)</h3>
+<p>Form Transaksi AyoBaca.com (menggunakan Node API)</p>
+<hr>
+
+{% if data.error %}
+  <div class="alert alert-warning">
+    Node API tidak bisa diakses: <code>{{ data.error }}</code>
+  </div>
+{% endif %}
+
+<form id="formTransaksi" class="row g-3 mb-4">
+  <input type="hidden" id="edit_id_transaksi" value="">
+
+  <div class="col-md-6">
+    <label class="form-label">ID Pembeli</label>
+    <input type="number" id="id_pembeli" class="form-control" required>
+  </div>
+  <div class="col-md-6">
+    <label class="form-label">ISBN Buku</label>
+    <input type="text" id="isbn.txt" class="form-control" required>
+  </div>
+  <div class="col-md-6">
+    <label class="form-label">Jumlah</label>
+    <input type="number" id="jumlah" class="form-control" min="1" required>
+  </div>
+  <div class="col-md-6">
+    <label class="form-label">Opsi Bayar</label>
+    <select id="opsi_bayar" class="form-select" required>
+      <option value="Transfer Bank">Transfer Bank</option>
+      <option value="E-Wallet">E-Wallet</option>
+      <option value="Tunai">Tunai</option>
+    </select>
+  </div>
+  <div class="col-md-6">
+    <label class="form-label">Tanggal</label>
+    <input type="date" id="tanggal" class="form-control" required>
+  </div>
+
+  <div class="col-12">
+    <button type="submit" id="btnSubmit" class="btn btn-primary">Simpan</button>
+    <button type="button" id="btnCancel" class="btn btn-secondary d-none">Batal</button>
+  </div>
+</form>
+
+<h5>📂 Daftar Transaksi</h5>
+<table class="table table-striped table-bordered">
+  <thead class="table-dark">
+    <tr>
+      <th>ID</th>
+      <th>ID Pembeli</th>
+      <th>ISBN</th>
+      <th>Jumlah</th>
+      <th>Bayar</th>
+      <th>Tanggal</th>
+      <th style="width: 140px;">Aksi</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for row in data.data %}
+    <tr>
+      <td>{{ row.id_transaksi }}</td>
+      <td>{{ row.id_pembeli }}</td>
+      <td>{{ row.isbn }}</td>
+      <td>{{ row.jumlah }}</td>
+      <td>{{ row.opsi_bayar }}</td>
+      <td>{{ row.tanggal }}</td>
+      <td>
+        <button type="button" class="btn btn-warning btn-sm"
+          onclick="setEditTransaksi('{{ row.id_transaksi }}','{{ row.id_pembeli }}','{{ row.isbn|e }}','{{ row.jumlah }}','{{ row.opsi_bayar|e }}','{{ row.tanggal|e }}')">Edit</button>
+        <button type="button" class="btn btn-danger btn-sm btn-hapus"
+          data-endpoint="transaksi" data-id="{{ row.id_transaksi }}">Hapus</button>
+      </td>
+    </tr>
+    {% else %}
+    <tr>
+      <td colspan="7" class="text-center">Belum ada data transaksi.</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<div>
+  <nav class="d-flex justify-content-center mt-3">
+            <ul class="pagination pagination-sm flex-wrap">
+                <li class="page-item {% if data.page == 1 %}disabled{% endif %}">
+                    <a class="page-link" href="{{ url_for('transaksi_api_page', page=data.page-1, limit=data.limit) }}">Prev</a>
+                </li>
+                {% set start = data.page - 1 if data.page - 1 > 1 else 1 %}
+                {% set end = data.page + 1 if data.page + 1 < data.total_page else data.total_page %}
+                {% for p in range(start, end + 1) %}
+                <li class="page-item {% if p == data.page %}active{% endif %}">
+                    <a class="page-link" href="{{ url_for('transaksi_api_page', page=p, limit=data.limit) }}">{{ p }}</a>
+                </li>
+                {% endfor %}
+                <li class="page-item {% if data.page == data.total_page %}disabled{% endif %}">
+                    <a class="page-link" href="{{ url_for('transaksi_api_page', page=data.page+1, limit=data.limit) }}">Next</a>
+                </li>
+            </ul>
+  </nav>
+</div>
+
+<script>
+  const API_URL = "http://localhost:3000";
+  const $ = (id) => document.getElementById(id);
+
+  function resetForm() {
+    ["edit_id_transaksi", "id_pembeli", "isbn.txt", "jumlah", "tanggal"].forEach(id => $(id).value = "");
+    $("opsi_bayar").value = "Transfer Bank";
+    $("btnSubmit").textContent = "Simpan";
+    $("btnSubmit").className = "btn btn-primary";
+    $("btnCancel").classList.add("d-none");
+  }
+
+  function setEditTransaksi(id, id_pembeli, isbn, jumlah, opsi_bayar, tanggal) {
+    $("edit_id_transaksi").value = id;
+    $("id_pembeli").value = id_pembeli || "";
+    $("isbn").value = isbn || "";
+    $("jumlah").value = jumlah || "";
+    $("opsi_bayar").value = opsi_bayar || "Transfer Bank";
+    $("tanggal").value = tanggal || "";
+    $("btnSubmit").textContent = "Update";
+    $("btnSubmit").className = "btn btn-success";
+    $("btnCancel").classList.remove("d-none");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  $("btnCancel").addEventListener("click", resetForm);
+
+  $("formTransaksi").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const idEdit = $("edit_id_transaksi").value;
+    const payload = {
+      id_pembeli: $("id_pembeli").value,
+      isbn: $("isbn.txt").value,
+      jumlah: $("jumlah").value,
+      opsi_bayar: $("opsi_bayar").value,
+      tanggal: $("tanggal").value,
+    };
+
+    try {
+      const url = idEdit ? `${API_URL}/transaksi/${idEdit}` : `${API_URL}/transaksi`;
+      const method = idEdit ? "PUT" : "POST";
+      const res = await fetch(url, {
+        method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+
+      const result = await res.json().catch(() => ({}));
+      if (!res.ok) throw result;
+
+      alert(idEdit ? "✏️ Data Transaksi Berhasil Diperbarui!" : "✅ Data Transaksi Berhasil Ditambahkan!");
+      resetForm();
+      location.reload();
+    } catch (err) {
+      console.error("Error:", err);
+      alert("❌ Gagal menyimpan transaksi");
+    }
+  });
+
+  // Global delete handler (simple, like your example)
+  document.addEventListener("click", async (e) => {
+    if (!e.target.classList.contains("btn-hapus")) return;
+
+    const id = e.target.dataset.id;
+    const endpoint = e.target.dataset.endpoint;
+    if (!endpoint || !id) return;
+
+    if (!confirm("Yakin ingin menghapus data ini?")) return;
+
+    try {
+      const res = await fetch(`${API_URL}/${endpoint}/${encodeURIComponent(id)}`, { method: "DELETE" });
+      const result = await res.json().catch(() => ({}));
+      if (!res.ok) throw result;
+
+      alert("🗑️ Data berhasil dihapus");
+      location.reload();
+    } catch (err) {
+      alert("❌ Gagal menghapus data");
+      console.error(err);
+    }
+  });
+</script>
+{% endblock %}
+
+{% block bawah6 %}
+<footer class="bg-dark text-white text-center py-3 mt-auto w-100">
+  <div class="container">
+    <p class="mb-0">
+      © 2025 <strong>AyoBaca.com</strong> | Kelompok 6 (Hasto, Bagas, Zacky) API
+    </p>
+  </div>
+</footer>
+{% endblock %}

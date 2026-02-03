@@ -1,0 +1,137 @@
+{% extends 'layout_kelompok6.html' %}
+{% block atas6 %}Data Penjual - AyoBaca.com{% endblock %}
+
+{% block tengah6 %}
+<h3>🛒 Form Penjual (Bagas)636</h3>
+<p>Form penjual AyoBaca.com</p>
+<hr>
+
+<form id="formSeller" class="row g-3 mb-4" action="{{ url_for('edit_seller', isbn=buku_edit.isbn) if buku_edit else url_for('add_seller') }}" method="POST">
+  <div class="col-md-6">
+    <label class="form-label">Judul buku636</label>
+    <input type="text" class="form-control" name="judul_buku636" value="{{ buku_edit.judul_buku if buku_edit else '' }}" required>
+  </div>
+  <div class="col-md-4">
+    <label class="form-label">Harga636</label>
+    <input type="number" class="form-control" name="harga636" value="{{ buku_edit.harga if buku_edit else '' }}" required>
+  </div>
+  <div class="col-md-4">
+    <label class="form-label">ISBN636</label>
+    <input type="text" class="form-control" name="isbn636" value="{{ buku_edit.isbn if buku_edit else '' }}" required>
+  </div>
+  <div class="col-md-4">
+    <label class="form-label">Penulis636</label>
+    <input type="text" class="form-control" name="penulis636" value="{{ buku_edit.penulis if buku_edit else '' }}" required>
+  </div>
+  <div class="col-md-4">
+    <label class="form-label">Penerbit636</label>
+    <input type="text" class="form-control" name="penerbit636" value="{{ buku_edit.penerbit if buku_edit else '' }}" required>
+  </div>
+  <div class="col-12">
+    <button type="submit" class="btn {{ 'btn-success' if buku_edit else 'btn-primary' }}">{{ 'Update' if buku_edit else 'Simpan' }}</button>
+    {% if buku_edit %}
+    <a href="{{ url_for('bagas_page') }}" class="btn btn-secondary">Batal</a>
+    {% endif %}
+  </div>
+</form>
+
+<h5>📋 Daftar Buku</h5>
+<table class="table table-striped table-bordered">
+  <thead class="table-dark">
+    <tr>
+      <th>ID</th><th>ISBN</th><th>Harga</th><th>Judul Buku</th><th>Penulis</th><th>Penerbit</th><th>Aksi</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for o in seller %}
+    <tr>
+      <td>{{ o.isbn }}</td>
+      <td>{{ o.isbn }}</td>
+      <td>Rp {{ o.harga }}</td>
+      <td>{{ o.judul_buku }}</td>
+      <td>{{ o.penulis }}</td>
+      <td>{{ o.penerbit }}</td>
+      <td>
+        <a href="{{ url_for('edit_seller', isbn=o.isbn) }}" class="btn btn-warning btn-sm">Edit</a>
+        <button type="button" class="btn btn-danger btn-sm btn-delete" data-id="{{ o.isbn }}">Hapus</button>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<script type="text/javascript">
+document.getElementById('formSeller').addEventListener('submit', function(e) {
+  e.preventDefault();
+  const formData = new FormData(this);
+  
+  fetch(this.action, {
+    method: 'POST',
+    body: formData
+  })
+  .then((res) => {
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    showNotification('✏️ Data Buku Berhasil Diperbarui!', 'success');
+    setTimeout(() => location.href = '{{ url_for("bagas_page") }}', 1500);
+  })
+  .catch((err) => { 
+    console.error(err); 
+    showNotification('Error: ' + err.message, 'danger');
+  });
+});
+
+function showNotification(message, type) {
+  const alertDiv = document.createElement('div');
+  alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
+  alertDiv.role = 'alert';
+  alertDiv.innerHTML = `
+    ${message}
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  `;
+  
+  const mainContainer = document.querySelector('main');
+  mainContainer.insertBefore(alertDiv, mainContainer.firstChild);
+  
+  setTimeout(() => {
+    const bsAlert = new bootstrap.Alert(alertDiv);
+    bsAlert.close();
+  }, 4000);
+}
+
+function hapusPesanan(id) {
+  if (confirm("Yakin ingin menghapus?")) {
+    fetch("/bagas/seller/" + id, { method: "DELETE" })
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.success) {
+          showNotification('🗑️ Data Buku Berhasil Dihapus!', 'danger');
+          setTimeout(() => location.reload(), 1500);
+        } else {
+          showNotification('Gagal menghapus data.', 'danger');
+        }
+      })
+      .catch((err) => { console.error(err); showNotification('Gagal menghapus data', 'danger'); });
+  }
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+  document.querySelectorAll('.btn-delete').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      const id = this.dataset.id;
+      hapusPesanan(id);
+    });
+  });
+});
+</script>
+
+{% endblock %}
+
+{% block bawah6 %}
+<footer class="bg-dark text-white text-center py-3 mt-auto w-100">
+  <div class="container">
+    <p class="mb-0">
+      © 2025 <strong>AyoBaca.com</strong> | Kelompok 6 (Hasto, Bagas, Zacky)
+    </p>
+  </div>
+</footer>
+{% endblock %}

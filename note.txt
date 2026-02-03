@@ -1,0 +1,21 @@
+penjual
+-judul buku
+-harga
+-ISBN
+-penulis
+-penerbit
+
+pembeli
+-nama
+-alamat
+-nomor telp
+-email
+-judul buku
+-jumlah
+
+transaksi
+-judul buku
+-ISBN
+-jumlah
+-Harga
+-opsi bayar

@@ -1,0 +1,193 @@
+{% extends "layout_kelompok6.html" %}
+
+{% block atas6 %}Pembeli API | AyoBaca.com{% endblock %}
+
+{% block tengah6 %}
+<h3>👤 Form Pembeli (API)</h3>
+<p>Form Pembeli AyoBaca.com (menggunakan Node API)</p>
+<hr>
+
+{% if data.error %}
+  <div class="alert alert-warning">
+    Node API tidak bisa diakses: <code>{{ data.error }}</code>
+  </div>
+{% endif %}
+
+<form id="formPembeliApi" class="row g-3 mb-4">
+  <input type="hidden" id="edit_id_pembeli" value="">
+
+  <div class="col-md-6">
+    <label class="form-label">Nama</label>
+    <input type="text" id="nama" class="form-control" required>
+  </div>
+  <div class="col-md-6">
+    <label class="form-label">Alamat</label>
+    <input type="text" id="alamat" class="form-control">
+  </div>
+  <div class="col-md-4">
+    <label class="form-label">Nomor Telp</label>
+    <input type="text" id="no_telp" class="form-control">
+  </div>
+  <div class="col-md-4">
+    <label class="form-label">Email</label>
+    <input type="email" id="email" class="form-control" required>
+  </div>
+  <div class="col-md-12">
+    <label class="form-label">Catatan</label>
+    <input type="text" id="catatan" class="form-control" placeholder="Optional">
+  </div>
+
+  <div class="col-12">
+    <button type="submit" id="btnSubmit" class="btn btn-primary">Simpan</button>
+    <button type="button" id="btnCancel" class="btn btn-secondary d-none">Batal</button>
+  </div>
+</form>
+
+<h5>📘 Data Pembeli</h5>
+<table class="table table-striped table-bordered">
+  <thead class="table-dark">
+    <tr>
+      <th>ID</th>
+      <th>Nama</th>
+      <th>Alamat</th>
+      <th>Nomor Telp</th>
+      <th>Email</th>
+      <th>Catatan</th>
+      <th style="width: 140px;">Aksi</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for row in data.data %}
+    <tr>
+      <td>{{ row.id_pembeli }}</td>
+      <td>{{ row.nama }}</td>
+      <td>{{ row.alamat }}</td>
+      <td>{{ row.no_telp }}</td>
+      <td>{{ row.email }}</td>
+      <td>{{ row.catatan }}</td>
+      <td>
+        <button type="button" class="btn btn-warning btn-sm"
+          onclick="setEditPembeli('{{ row.id_pembeli }}','{{ row.nama|e }}','{{ row.alamat|e }}','{{ row.no_telp|e }}','{{ row.email|e }}','{{ row.catatan|default('', true)|e }}')">Edit</button>
+        <button type="button" class="btn btn-danger btn-sm btn-hapus"
+          data-endpoint="pembeli" data-id="{{ row.id_pembeli }}">Hapus</button>
+      </td>
+    </tr>
+    {% else %}
+    <tr>
+      <td colspan="7" class="text-center">Belum ada data pembeli.</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<div>
+  <nav class="d-flex justify-content-center mt-3">
+            <ul class="pagination pagination-sm flex-wrap">
+                <li class="page-item {% if data.page == 1 %}disabled{% endif %}">
+                    <a class="page-link" href="{{ url_for('pembeli_api_page', page=data.page-1, limit=data.limit) }}">Prev</a>
+                </li>
+                {% set start = data.page - 1 if data.page - 1 > 1 else 1 %}
+                {% set end = data.page + 1 if data.page + 1 < data.total_page else data.total_page %}
+                {% for p in range(start, end + 1) %}
+                <li class="page-item {% if p == data.page %}active{% endif %}">
+                    <a class="page-link" href="{{ url_for('pembeli_api_page', page=p, limit=data.limit) }}">{{ p }}</a>
+                </li>
+                {% endfor %}
+                <li class="page-item {% if data.page == data.total_page %}disabled{% endif %}">
+                    <a class="page-link" href="{{ url_for('pembeli_api_page', page=data.page+1, limit=data.limit) }}">Next</a>
+                </li>
+            </ul>
+  </nav>
+</div>
+
+<script>
+  const API_URL = "http://localhost:3000";
+  const $ = (id) => document.getElementById(id);
+
+  function resetForm() {
+    ["edit_id_pembeli", "nama", "alamat", "no_telp", "email", "catatan"].forEach(id => $(id).value = "");
+    $("btnSubmit").textContent = "Simpan";
+    $("btnSubmit").className = "btn btn-primary";
+    $("btnCancel").classList.add("d-none");
+  }
+
+  function setEditPembeli(id, nama, alamat, no_telp, email, catatan) {
+    $("edit_id_pembeli").value = id;
+    $("nama").value = nama || "";
+    $("alamat").value = alamat || "";
+    $("no_telp").value = no_telp || "";
+    $("email").value = email || "";
+    $("catatan").value = catatan || "";
+    $("btnSubmit").textContent = "Update";
+    $("btnSubmit").className = "btn btn-success";
+    $("btnCancel").classList.remove("d-none");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  $("btnCancel").addEventListener("click", resetForm);
+
+  $("formPembeliApi").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const idEdit = $("edit_id_pembeli").value;
+    const payload = {
+      nama: $("nama").value,
+      alamat: $("alamat").value,
+      no_telp: $("no_telp").value,
+      email: $("email").value,
+      catatan: $("catatan").value,
+    };
+
+    try {
+      const url = idEdit ? `${API_URL}/pembeli/${idEdit}` : `${API_URL}/pembeli`;
+      const method = idEdit ? "PUT" : "POST";
+      const res = await fetch(url, {
+        method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+
+      const result = await res.json().catch(() => ({}));
+      if (!res.ok) throw result;
+
+      alert(idEdit ? "✏️ Data Pembeli Berhasil Diperbarui!" : "✅ Data Pembeli Berhasil Ditambahkan!");
+      resetForm();
+      location.reload();
+    } catch (err) {
+      console.error("Error:", err);
+      alert("❌ Gagal menyimpan pembeli");
+    }
+  });
+
+  document.addEventListener("click", async (e) => {
+    if (!e.target.classList.contains("btn-hapus")) return;
+
+    const id = e.target.dataset.id;
+    const endpoint = e.target.dataset.endpoint;
+    if (!endpoint || !id) return;
+
+    if (!confirm("Yakin ingin menghapus data ini?")) return;
+
+    try {
+      const res = await fetch(`${API_URL}/${endpoint}/${encodeURIComponent(id)}`, { method: "DELETE" });
+      const result = await res.json().catch(() => ({}));
+      if (!res.ok) throw result;
+
+      alert("🗑️ Data berhasil dihapus");
+      location.reload();
+    } catch (err) {
+      alert("❌ Gagal menghapus data");
+      console.error(err);
+    }
+  });
+</script>
+{% endblock %}
+
+{% block bawah6 %}
+<footer class="bg-dark text-white text-center py-3 mt-auto w-100">
+  <div class="container">
+    <p class="mb-0">
+      © 2025 <strong>AyoBaca.com</strong> | Kelompok 6 (Hasto, Bagas, Zacky) API
+    </p>
+  </div>
+</footer>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends 'layout_kelompok6.html' %}
+{% block atas6 %}Beranda{% endblock %}
+
+{% block tengah6 %}
+<div class="p-5 bg-light rounded-3 text-center mb-5">
+  <div class="container-fluid py-5">
+    <h1 class="display-5 fw-bold">Selamat Datang di AyoBaca.com</h1>
+    <p class="col-md-8 fs-4 mx-auto">Toko Buku Online Terlengkap di Indonesia</p>
+    <hr class="my-4">
+  </div>
+</div>
+
+<div class="row row-cols-1 row-cols-md-3 g-4 text-center">
+  
+  <div class="col">
+    <div class="card h-100 shadow-sm border-primary">
+      <div class="card-body">
+        <h5 class="card-title">📚 Data Buku</h5>
+        <p class="card-text">Kelola semua data buku</p>
+        <a href="/bagas" class="btn btn-primary mt-2 w-100">Lihat Data Buku</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="card h-100 shadow-sm border-success">
+      <div class="card-body">
+        <h5 class="card-title">👤 Data Pembelian</h5>
+        <p class="card-text">Kelola data Pembelian</p>
+        <a href="/hasto" class="btn btn-success mt-2 w-100">Lihat data Pembelian</a>
+      </div>
+    </div>
+  </div>
+  
+  <div class="col">
+    <div class="card h-100 shadow-sm border-warning">
+      <div class="card-body">
+        <h5 class="card-title">💳 Daftar Transaksi</h5>
+        <p class="card-text">Kelola riwayat pembelian dan transaksi</p>
+        <a href="/zacky" class="btn btn-warning mt-2 w-100">Lihat Data Transaksi</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block bawah6 %}
+<footer class="bg-dark text-white text-center py-3 mt-auto w-100">
+  <div class="container">
+    <p class="mb-0">
+      © 2025 <strong>AyoBaca.com</strong> | Kelompok 6 (Hasto, Bagas, Zacky)
+    </p>
+  </div>
+</footer>
+{% endblock %}

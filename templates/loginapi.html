@@ -1,0 +1,47 @@
+{% extends 'layout_kelompok6.html' %}
+
+{% block atas6 %}Login - AyoBaca{% endblock %}
+
+{% block tengah6 %}
+<div class="row justify-content-center align-items-center" style="min-height: 70vh;">
+    <div class="col-md-5 col-lg-4">
+        <div class="card border-0 shadow-lg rounded-4">
+            <div class="card-body p-5">
+                <div class="text-center mb-4">
+                    <div class="bg-dark text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+                        <i class="bi bi-person-fill" style="font-size: 2rem;"></i>
+                    </div>
+                    <h2 class="fw-bold text-dark">Selamat Datang</h2>
+                    <p class="text-muted">Silahkan login ke akun Kelompok 6</p>
+                </div>
+
+                <form action="/login" method="POST">
+                    <div class="mb-3">
+                        <label for="username" class="form-label fw-semibold">Username</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0"><i class="bi bi-person"></i></span>
+                            <input type="text" class="form-control bg-light border-start-0" id="username" name="username" placeholder="Masukkan username" required>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="password" class="form-label fw-semibold">Password</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0"><i class="bi bi-lock"></i></span>
+                            <input type="password" class="form-control bg-light border-start-0" id="password" name="password" placeholder="••••••••" required>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-dark w-100 py-2 fw-bold rounded-3 shadow-sm mb-3">
+                        Masuk Sekarang
+                    </button>
+                </form>
+
+                <div class="text-center">
+                    <small class="text-muted">Lupa password? Hubungi Admin Kelompok 6.</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
